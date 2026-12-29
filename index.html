@@ -6,19 +6,21 @@
   <meta name="theme-color" content="#201f1d">
   <meta name="description" content="Pisos Santa Teresa. Recorre las imágenes reales de la planta baja, conoce sus dos dormitorios, cocina abierta y baño y solicita tu visita.">
   <title>Santa Teresa — Tu próximo hogar</title>
-  <link rel="preload" href="./assets/salon.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="./assets/wide/salon.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="./styles.css">
+  <script defer src="./camera.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body data-mode="home">
-  <!-- Las imágenes son fotogramas independientes del vídeo de referencia.
+  <!-- Las vistas panorámicas son reconstrucciones generadas a partir de fotogramas reales.
        No se carga ni se reproduce el vídeo, ni se usa WebGL. -->
   <main class="experience" id="experience">
     <div class="backdrop" id="backdrop" aria-hidden="true"></div>
     <div class="scene" id="scene">
       <div class="photo-frame" id="photoFrame" aria-label="Vista de la vivienda">
-        <img id="photoA" class="scene-photo active" src="./assets/salon.webp" alt="Salón real de la planta baja de Santa Teresa" width="576" height="1024" fetchpriority="high" decoding="async">
-        <img id="photoB" class="scene-photo" alt="" width="576" height="1024" decoding="async" hidden>
+        <img id="photoA" class="scene-photo active" src="./assets/wide/salon.webp" alt="Reconstrucción del salón de la planta baja de Santa Teresa" width="1600" height="900" fetchpriority="high" decoding="async">
+        <img id="photoB" class="scene-photo" alt="" width="1600" height="900" decoding="async" hidden>
+        <canvas id="travelCanvas" class="travel-canvas" hidden aria-hidden="true"></canvas>
         <div class="photo-shade" aria-hidden="true"></div>
         <div id="markers" class="markers" aria-label="Puntos interactivos de la vista"></div>
         <div id="photoLoading" class="photo-loading" hidden role="status">Cargando vista…</div>
@@ -47,7 +49,7 @@
           <button type="button" class="button primary" id="startButton">Entrar en la vivienda <span aria-hidden="true">↗</span></button>
           <button type="button" class="button secondary" id="layoutButton">Ver distribución</button>
         </div>
-        <p class="note"><span class="real-dot"></span> Imágenes reales del inmueble · visita interactiva</p>
+        <p class="note"><span class="real-dot"></span> Reconstrucción visual basada en el piso real</p>
       </div>
       <aside class="floors panel" aria-label="Selección de planta">
         <p class="eyebrow">ESCOGE TU PLANTA</p>
@@ -73,24 +75,24 @@
       <aside class="tour-right panel" id="miniMap">
         <div class="panel-top"><span class="eyebrow">DISTRIBUCIÓN</span><button id="expandMap" type="button" aria-label="Ampliar la distribución">↗</button></div>
         <div class="map-grid" id="mapSmall" aria-label="Plano esquemático de planta baja"></div>
-        <p class="map-note">Croquis orientativo · sin escala</p>
+        <p class="map-note">Distribución anterior · sin escala verificada</p>
         <div id="viewInfo" class="view-info" aria-live="polite"></div>
       </aside>
-      <div class="view-counter" id="viewCounter" aria-live="polite"></div>
+      <div class="view-counter" id="viewCounter" aria-live="polite"></div><div class="motion-progress" id="motionProgress" hidden aria-hidden="true"><div></div></div>
       <div class="tour-bottom">
         <div class="angle-navigation" id="angleNav" aria-label="Cambiar perspectiva">
-          <button class="icon-button" id="leftAngle" type="button" aria-label="Perspectiva anterior">‹</button>
-          <span id="angleText">Vista 1 de 1</span>
-          <button class="icon-button" id="rightAngle" type="button" aria-label="Perspectiva siguiente">›</button>
+          <button class="icon-button" id="leftAngle" type="button" aria-label="Mirar a la izquierda">‹</button>
+          <span id="angleText">Mirar a los lados</span>
+          <button class="icon-button" id="rightAngle" type="button" aria-label="Mirar a la derecha">›</button>
         </div>
         <div class="step-navigation">
           <button class="button secondary" type="button" id="backButton"><span aria-hidden="true">←</span> Atrás</button>
           <button class="button primary" type="button" id="nextButton">Avanzar <span aria-hidden="true">→</span></button>
         </div>
-        <p class="tour-hint">Toca los puntos de paso · Desliza para cambiar de vista</p>
+        <p class="tour-hint">Clic, rueda del ratón o ↑ para avanzar · Arrastra para mirar</p>
       </div>
     </section>
-    <p class="source-caption">Imágenes del piso real · recorrido fotográfico</p>
+    <p class="source-caption">Visita visual recreada a partir del vídeo · encuadres orientativos</p>
     <div class="announce" id="announce" role="status" aria-live="polite"></div>
   </main>
 
@@ -98,7 +100,7 @@
     <div class="dialog-header"><div><p class="eyebrow">PLANTA BAJA</p><h2>Descubre la distribución.</h2></div><button class="close" type="button" data-close="mapDialog" aria-label="Cerrar distribución">×</button></div>
     <p class="dialog-copy">Desde la cocina se llega a un espacio abierto: el baño queda a la izquierda y el dormitorio principal, enfrente. El segundo dormitorio se accede desde la zona de día.</p>
     <div class="map-grid large" id="mapLarge" aria-label="Croquis interactivo"></div>
-    <p class="map-note">Esquema de conexiones, no plano técnico. Selecciona una estancia para entrar.</p>
+    <p class="map-note">Distribución anterior recuperada; medidas sin verificar. Selecciona una estancia para entrar.</p>
   </dialog>
   <dialog id="inventoryDialog" class="dialog wide">
     <div class="dialog-header"><div><p class="eyebrow">EL PISO, AL DETALLE</p><h2>Equipamiento visible.</h2></div><button class="close" type="button" data-close="inventoryDialog" aria-label="Cerrar equipamiento">×</button></div>

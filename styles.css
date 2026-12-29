@@ -62,3 +62,44 @@ form{display:flex;flex-direction:column;gap:8px}form label{font-size:12px;color:
 .photo-frame{touch-action:pan-y}
 .waypoint{top:var(--pos-y)}
 @media(max-width:700px){.waypoint{top:min(var(--pos-y),calc(100% - 135px))}}
+
+/* Vistas 2.5D panorámicas: la fotografía ocupa toda la pantalla y el
+   navegador solo anima dos capas, sin motor 3D ni geometría en tiempo real. */
+.scene{inset:0;display:block}
+.photo-frame{width:100%;height:100%;max-width:none;aspect-ratio:auto;background:#292622;box-shadow:none;isolation:isolate;touch-action:none;transition:none;will-change:auto}
+.backdrop{display:none}
+.scene-photo{object-fit:cover;object-position:center;opacity:0;transform:scale(1.035);transition:none;will-change:opacity,transform;transform-origin:50% 50%}
+.scene-photo.active{opacity:1;transform:scale(1.035)}
+.photo-shade{background:linear-gradient(180deg,#14131150,transparent 15%,transparent 73%,#17140f60)}
+.vignette{background:linear-gradient(90deg,#181613e6 0%,#181613b0 18%,#18161332 44%,transparent 66%,#18161360 100%),linear-gradient(180deg,#18161365 0%,transparent 21%,transparent 75%,#18161372 100%)}
+body[data-mode=tour] .vignette{background:linear-gradient(90deg,#181613c9 0%,#18161365 15%,transparent 33%,transparent 70%,#18161355 90%,#181613a0 100%),linear-gradient(180deg,#18161370,transparent 13%,transparent 79%,#181613b5)}
+.intro{gap:4vw}.intro-copy{width:min(38vw,510px)}.intro h1{text-shadow:0 2px 18px #13110e80}.intro-copy .lead{text-shadow:0 1px 5px #17130b88}
+.tour-left{width:min(22vw,290px);top:7%;text-shadow:0 1px 6px #0008}.tour-description{max-width:235px}.rooms{max-width:230px;background:#211e19b8;border:1px solid #f3e5d324;border-radius:6px;padding:7px;backdrop-filter:blur(8px)}
+.tour-right{width:min(280px,23vw);top:8%;background:#27231fda;backdrop-filter:blur(8px)}
+.view-counter{top:0}.tour-bottom{max-width:440px}.source-caption{background:#211e18ce;font-size:10px}
+.markers{z-index:3;transition:opacity .15s ease}.waypoint{min-height:42px;padding:7px 12px 7px 7px;background:#23201ccc;backdrop-filter:blur(4px);border-color:#f6e8d4a0}.waypoint .arrow{width:29px;height:29px}.waypoint:after{content:'';position:absolute;inset:-5px;border:1px solid #f0dfc550;border-radius:30px;pointer-events:none;animation:point-pulse 2.7s ease-out infinite}
+@keyframes point-pulse{0%,100%{opacity:0;transform:scale(.94)}35%{opacity:.7}65%{opacity:0;transform:scale(1.09)}}
+.motion-progress{position:absolute;top:44px;left:50%;transform:translateX(-50%);width:100px;height:2px;background:#ffffff45;border-radius:2px;overflow:hidden}.motion-progress>div{height:100%;width:45%;background:#f4dbb1;animation:motion-line 1.2s ease-in-out infinite}@keyframes motion-line{from{transform:translateX(-100%)}to{transform:translateX(325%)}}
+.map-grid{display:block;position:relative;aspect-ratio:12.9/11.1;padding:0;background:#19171340;overflow:hidden}
+.map-grid.large{aspect-ratio:12.9/11.1;max-width:500px;gap:0}
+.map-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map-cell{position:absolute;display:flex;justify-content:center;align-items:center;font-size:9px;padding:1px;border:0;border-radius:0;background:transparent;color:#f5eee4;z-index:1;line-height:1.12;box-shadow:none;}
+.map-cell.active{background:#e5cdaa51;color:#fff4dc;border:0;font-weight:650}.map-cell:hover{background:#e5cdaa35}
+.map-grid.large .map-cell{font-size:clamp(10px,2.4vw,14px)}
+.map-pin{position:absolute;z-index:3;pointer-events:none;width:9px;height:9px;background:#ffdea6;border:1px solid #25221b;border-radius:50%;box-shadow:0 0 0 3px #ffd89a35;transform:translate(-50%,-50%);transition:left .85s ease,top .85s ease}
+.map-pin::after{content:'';position:absolute;top:-6px;left:2px;border:2px solid transparent;border-bottom:5px solid #ffdea6;transform-origin:2px 9px;transform:rotate(var(--yaw,0deg))}
+body[data-moving=true] .waypoint,body[data-moving=true] .hotspot{visibility:hidden}
+@media(min-width:1450px){.photo-frame{height:100%}}
+@media(max-width:980px){.tour-left{width:24vw}.tour-right{width:24vw}.intro-copy{width:44vw}}
+@media(max-width:700px){.photo-frame{height:100%;width:100%;max-width:none;aspect-ratio:auto}.scene-photo{object-position:center}.tour-left{width:100%}.tour-right{display:none}.intro-copy{width:100%}.vignette{background:linear-gradient(0deg,#181410f5 0%,#181410a0 37%,transparent 75%,#18141035)}body[data-mode=tour] .vignette{background:linear-gradient(0deg,#181410b5,transparent 30%,transparent 70%,#18141065)}.tour-left h1{max-width:94%}.view-counter{top:46px}.motion-progress{top:78px}.waypoint{font-size:10px;min-height:34px;padding:5px 8px 5px 5px}.waypoint .arrow{width:23px;height:23px}}
+@media(prefers-reduced-motion:reduce){.waypoint:after,.motion-progress>div{animation:none}}
+/* El plano fotográfico es más ancho que un móvil: se puede arrastrar sin
+   descubrir los bordes. Los puntos se reposicionan respecto a la imagen. */
+.scene-photo{inset:auto;left:50%;top:50%;translate:-50% -50%;width:max(100vw,calc(100dvh * 16 / 9));height:max(100dvh,calc(100vw * 9 / 16));object-fit:cover;max-width:none;transform:scale(1.11)}
+.scene-photo.active{transform:scale(1.11)}
+@media(max-width:700px){.tour-left .eyebrow{display:flex;font-size:9px;line-height:1.15;background:#241e18b8;border-radius:4px;padding:4px 8px;margin-bottom:5px}.tour-left .eyebrow .line{display:none}.view-counter{display:none}.tour-left h1{max-width:95%}.waypoint{top:var(--pos-y)}.motion-progress{top:73px}}
+
+/* Superficie de cámara 2D: solo visible mientras se camina. El encuadre
+   coincide exactamente con los WebP estáticos al iniciar y terminar. */
+.travel-canvas{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100vw,calc(100dvh * 16 / 9));height:max(100dvh,calc(100vw * 9 / 16));transform:scale(1.11);z-index:1;pointer-events:none;object-fit:cover}
+body[data-moving=true] .motion-progress>div{animation:none;transition:none;width:100%;transform-origin:left center;transform:scaleX(var(--travel-progress,0))}
