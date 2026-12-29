@@ -2,20 +2,41 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Santa Teresa · Visita 3D</title>
+<title>Santa Teresa · Descubre tu próximo hogar</title>
+<meta name="description" content="Visita virtual de la planta baja de Pisos Santa Teresa: salón y cocina abierta, dos dormitorios y baño.">
+<meta name="theme-color" content="#262622">
 <link rel="stylesheet" href="./styles.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
-<body>
+<body data-view="intro">
 <div id="stage" aria-label="Visita virtual en primera persona"></div>
 <div class="cross"></div><div class="hotspots" id="hotspots"></div>
+<div class="scene-shade" aria-hidden="true"></div>
 <header class="top">
-  <div class="brand glass"><strong>Santa Teresa</strong><div class="sub" id="sourceLabel">Recreación 3D · referencia de alquiler</div></div>
-  <div class="controls glass"><button id="inv">Equipamiento</button><button id="model" title="Cargar modelo GLB local">Modelo 3D</button><button class="primary" id="visit">Solicitar visita</button></div>
+  <button id="home" class="brand" aria-label="Santa Teresa, inicio"><span class="brand-mark">ST</span><span><strong>Santa Teresa</strong><small>VIVIENDAS EN ALQUILER</small></span></button>
+  <nav class="controls" aria-label="Navegación principal"><button id="explore" aria-pressed="false">Visita 3D</button><button id="plan" aria-pressed="false">Plano 3D</button><button id="inv">Equipamiento</button><button id="model" title="Cargar modelo GLB local" class="editor-only">Modelo 3D</button><button class="primary" id="visit">Solicitar visita <span aria-hidden="true">↗</span></button></nav>
 </header>
-<nav class="side glass" aria-label="Estancias"><div class="label">Recorrido</div><div id="roomList"></div></nav>
-<aside class="map glass"><div class="maphead"><span>Plano orientativo</span><span id="roomName">Recibidor</span></div><canvas id="map" width="440" height="336" aria-label="Plano esquemático interactivo"></canvas><small>Clic en una estancia para ir a ella</small></aside>
+<main class="hero" aria-label="Presentación de la planta baja">
+  <div class="hero-content">
+    <p class="eyebrow"><span class="tiny-line"></span> SANTA TERESA · PLANTA BAJA</p>
+    <h1>Tu próximo hogar<br>empieza <em>aquí.</em></h1>
+    <p class="hero-copy">Un espacio pensado para vivir a tu ritmo. Descubre un salón acogedor, cocina abierta y dos dormitorios a través de una visita que te acerca a cada rincón.</p>
+    <div class="hero-actions"><button class="primary" id="enter">Entrar en la vivienda <span aria-hidden="true">↗</span></button><button class="outline" id="planHero">Ver distribución</button></div>
+    <p class="hero-note">Recreación 3D orientativa a partir del piso real.</p>
+  </div>
+  <aside class="floor-panel glass" aria-label="Selección de planta">
+    <p class="eyebrow">ELIGE TU PLANTA</p>
+    <div class="floor-option current"><span class="floor-number">PB</span><div><h2>Planta baja</h2><p>2 dormitorios · 1 baño</p></div><span class="floor-dot" aria-label="Disponible para explorar"></span></div>
+    <div class="floor-option unavailable"><span class="floor-number">01</span><div><h3>Primera planta</h3><p>Próximamente</p></div></div>
+    <div class="floor-foot"><span>Explora antes de visitar.</span><span aria-hidden="true">↗</span></div>
+  </aside>
+</main>
+<nav class="side glass" aria-label="Estancias"><div class="label">PLANTA BAJA · RECORRIDO</div><div id="roomList"></div></nav>
+<aside class="map glass"><div class="maphead"><span>Plano orientativo</span><span id="roomName">Salón</span></div><canvas id="map" width="440" height="336" aria-label="Plano esquemático interactivo"></canvas><small>Clic en una estancia para ir a ella</small></aside>
+<div class="room-story glass"><p class="eyebrow">DESCUBRE SANTA TERESA</p><h2 id="roomTitle">Un espacio para estar</h2><p id="roomDescription">El salón y comedor se conectan con la cocina en un ambiente abierto.</p></div>
 <div class="bottom"><div class="hint glass"><span class="desktop-only"><span class="key">W A S D</span> mover · </span><span class="mobile-only">Toca para avanzar · </span> <span class="desktop-only">Clic en suelo · </span>Arrastra para mirar</div></div>
+<section class="plan-caption glass"><p class="eyebrow">PLANTA BAJA</p><h2>La distribución, de un vistazo.</h2><p>El baño queda a la izquierda tras pasar la cocina; el dormitorio principal, de frente. Selecciona un punto del plano para entrar.</p><button class="primary" id="backTour">Volver a la visita ↗</button></section>
+<div class="model-reference" id="sourceLabel">Recreación 3D orientativa · sin escala verificada</div>
 <div role="status" id="notice" class="notice"></div>
 <aside class="detail glass" id="detail" aria-live="polite"></aside>
 <input type="file" id="file" accept=".glb" hidden>
