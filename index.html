@@ -1,67 +1,127 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Santa Teresa · Descubre tu próximo hogar</title>
-<meta name="description" content="Visita virtual de la planta baja de Pisos Santa Teresa: salón y cocina abierta, dos dormitorios y baño.">
-<meta name="theme-color" content="#262622">
-<link rel="stylesheet" href="./styles.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#201f1d">
+  <meta name="description" content="Pisos Santa Teresa. Recorre las imágenes reales de la planta baja, conoce sus dos dormitorios, cocina abierta y baño y solicita tu visita.">
+  <title>Santa Teresa — Tu próximo hogar</title>
+  <link rel="preload" href="./assets/salon.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
 </head>
-<body data-view="intro">
-<div id="stage" aria-label="Visita virtual en primera persona"></div>
-<div class="cross"></div><div class="hotspots" id="hotspots"></div>
-<div class="scene-shade" aria-hidden="true"></div>
-<header class="top">
-  <button id="home" class="brand" aria-label="Santa Teresa, inicio"><span class="brand-mark">ST</span><span><strong>Santa Teresa</strong><small>VIVIENDAS EN ALQUILER</small></span></button>
-  <nav class="controls" aria-label="Navegación principal"><button id="explore" aria-pressed="false">Visita 3D</button><button id="plan" aria-pressed="false">Plano 3D</button><button id="inv">Equipamiento</button><button id="model" title="Cargar modelo GLB local" class="editor-only">Modelo 3D</button><button class="primary" id="visit">Solicitar visita <span aria-hidden="true">↗</span></button></nav>
-</header>
-<main class="hero" aria-label="Presentación de la planta baja">
-  <div class="hero-content">
-    <p class="eyebrow"><span class="tiny-line"></span> SANTA TERESA · PLANTA BAJA</p>
-    <h1>Tu próximo hogar<br>empieza <em>aquí.</em></h1>
-    <p class="hero-copy">Un espacio pensado para vivir a tu ritmo. Descubre un salón acogedor, cocina abierta y dos dormitorios a través de una visita que te acerca a cada rincón.</p>
-    <div class="hero-actions"><button class="primary" id="enter">Entrar en la vivienda <span aria-hidden="true">↗</span></button><button class="outline" id="planHero">Ver distribución</button></div>
-    <p class="hero-note">Recreación 3D orientativa a partir del piso real.</p>
-  </div>
-  <aside class="floor-panel glass" aria-label="Selección de planta">
-    <p class="eyebrow">ELIGE TU PLANTA</p>
-    <div class="floor-option current"><span class="floor-number">PB</span><div><h2>Planta baja</h2><p>2 dormitorios · 1 baño</p></div><span class="floor-dot" aria-label="Disponible para explorar"></span></div>
-    <div class="floor-option unavailable"><span class="floor-number">01</span><div><h3>Primera planta</h3><p>Próximamente</p></div></div>
-    <div class="floor-foot"><span>Explora antes de visitar.</span><span aria-hidden="true">↗</span></div>
-  </aside>
-</main>
-<nav class="side glass" aria-label="Estancias"><div class="label">PLANTA BAJA · RECORRIDO</div><div id="roomList"></div></nav>
-<aside class="map glass"><div class="maphead"><span>Plano orientativo</span><span id="roomName">Salón</span></div><canvas id="map" width="440" height="336" aria-label="Plano esquemático interactivo"></canvas><small>Clic en una estancia para ir a ella</small></aside>
-<div class="room-story glass"><p class="eyebrow">DESCUBRE SANTA TERESA</p><h2 id="roomTitle">Un espacio para estar</h2><p id="roomDescription">El salón y comedor se conectan con la cocina en un ambiente abierto.</p></div>
-<div class="bottom"><div class="hint glass"><span class="desktop-only"><span class="key">W A S D</span> mover · </span><span class="mobile-only">Toca para avanzar · </span> <span class="desktop-only">Clic en suelo · </span>Arrastra para mirar</div></div>
-<section class="plan-caption glass"><p class="eyebrow">PLANTA BAJA</p><h2>La distribución, de un vistazo.</h2><p>El baño queda a la izquierda tras pasar la cocina; el dormitorio principal, de frente. Selecciona un punto del plano para entrar.</p><button class="primary" id="backTour">Volver a la visita ↗</button></section>
-<div class="model-reference" id="sourceLabel">Recreación 3D orientativa · sin escala verificada</div>
-<div role="status" id="notice" class="notice"></div>
-<aside class="detail glass" id="detail" aria-live="polite"></aside>
-<input type="file" id="file" accept=".glb" hidden>
-<div class="overlay" id="visitModal" hidden><section class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-<h2 id="modalTitle">Solicitar una visita</h2><p class="sub">Prepara una solicitud para el responsable del alquiler.</p>
-<form id="visitForm"><label for="name">Nombre</label><input id="name" required autocomplete="name"><label for="email">Correo</label><input id="email" type="email" required autocomplete="email"><label for="message">Mensaje</label><textarea id="message" required>Hola, me gustaría concertar una visita al piso de Santa Teresa. ¿Qué disponibilidad tenéis?</textarea><div id="formStatus" class="status" role="status"></div><div class="actions"><button type="button" id="cancelVisit">Cerrar</button><button class="primary" type="submit" id="submitVisit">Preparar solicitud</button></div></form></section></div>
-<div class="overlay loading" id="loading"><section class="modal"><h1>Santa Teresa</h1><p id="loadText">Preparando el espacio 3D…</p><div class="progress"><div id="bar"></div></div><div id="percent" class="pct">0%</div><p class="sub">Recreación orientativa a partir del vídeo. Medidas pendientes de comprobar.</p></section></div>
+<body data-mode="home">
+  <!-- Las imágenes son fotogramas independientes del vídeo de referencia.
+       No se carga ni se reproduce el vídeo, ni se usa WebGL. -->
+  <main class="experience" id="experience">
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+    <div class="scene" id="scene">
+      <div class="photo-frame" id="photoFrame" aria-label="Vista de la vivienda">
+        <img id="photoA" class="scene-photo active" src="./assets/salon.webp" alt="Salón real de la planta baja de Santa Teresa" width="576" height="1024" fetchpriority="high" decoding="async">
+        <img id="photoB" class="scene-photo" alt="" width="576" height="1024" decoding="async" hidden>
+        <div class="photo-shade" aria-hidden="true"></div>
+        <div id="markers" class="markers" aria-label="Puntos interactivos de la vista"></div>
+        <div id="photoLoading" class="photo-loading" hidden role="status">Cargando vista…</div>
+      </div>
+    </div>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="header">
+      <button class="brand" id="homeButton" type="button" aria-label="Inicio Santa Teresa">
+        <span class="monogram" aria-hidden="true">ST</span>
+        <span><strong>Santa Teresa</strong><small>VIVIENDAS EN ALQUILER</small></span>
+      </button>
+      <nav class="main-nav" aria-label="Navegación">
+        <button id="navExplore" type="button">Explorar</button>
+        <button id="navMap" type="button">Distribución</button>
+        <button id="navInventory" type="button">Equipamiento</button>
+        <button id="visitButton" type="button" class="button primary">Solicitar visita <span aria-hidden="true">↗</span></button>
+      </nav>
+    </header>
 
-<script type="module" src="./app.js"></script>
-<!--
-GUÍA RÁPIDA DE CALIBRACIÓN
-1. Para fotogrametría, extrae fotogramas nítidos del vídeo, con solape y
-   cobertura suficientes; escanea de nuevo con muchas fotos/Polycam/Luma
-   si faltan ángulos. En Blender limpia la malla, corrige huecos y materiales,
-   reduce polígonos, fija unidades métricas con medidas físicas y exporta
-   glTF 2.0 (.glb), con texturas empaquetadas. El vídeo por sí solo no garantiza
-   escala ni geometría completa; espejos y cristales requieren corrección manual.
-2. Guarda el GLB como piso.glb junto a este HTML y pon modelo.url:'./piso.glb'
-   en CONFIG_PISO. Para una prueba rápida abre un GLB local con "Modelo 3D".
-   Sirve la carpeta mediante python -m http.server 8000, abre localhost:8000.
-3. Calibra modelo.escala, modelo.rotacionY (radianes), modelo.posicion [x,y,z].
-   Corrige estancias, muros, puertas, ventanas, coordenadas de mobiliario,
-   collider (funciones block/pieza), hotspots y pasos. Comprueba que cada
-   waypoint es libre con PISO_DEBUG.libre y que hay ruta entre estancias
-   con PISO_DEBUG.pathfind({x:...,z:...},{x:...,z:...}).
-   Configura alquiler.email o alquiler.endpoint antes de publicar.
--->
-</body></html>
+    <section class="intro" id="intro" aria-label="Presentación">
+      <div class="intro-copy">
+        <p class="eyebrow"><span class="line"></span> PISOS SANTA TERESA · PLANTA BAJA</p>
+        <h1>Tu próximo hogar<br>empieza <em>aquí.</em></h1>
+        <p class="lead">Descubre una vivienda luminosa, con salón y cocina abierta, dos dormitorios y un baño. Entra, recorre sus espacios y descubre los detalles antes de visitarla.</p>
+        <div class="intro-actions">
+          <button type="button" class="button primary" id="startButton">Entrar en la vivienda <span aria-hidden="true">↗</span></button>
+          <button type="button" class="button secondary" id="layoutButton">Ver distribución</button>
+        </div>
+        <p class="note"><span class="real-dot"></span> Imágenes reales del inmueble · visita interactiva</p>
+      </div>
+      <aside class="floors panel" aria-label="Selección de planta">
+        <p class="eyebrow">ESCOGE TU PLANTA</p>
+        <button class="floor-option selected" type="button" id="groundButton">
+          <span class="floor-num">PB</span>
+          <span class="floor-info"><strong>Planta baja</strong><small>2 dormitorios · 1 baño</small></span>
+          <span class="floor-arrow" aria-hidden="true">↗</span>
+        </button>
+        <div class="floor-option not-ready">
+          <span class="floor-num">01</span>
+          <span class="floor-info"><strong>Primera planta</strong><small>Próximamente</small></span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="tour" id="tour" hidden aria-label="Recorrido interactivo">
+      <aside class="tour-left">
+        <p class="eyebrow"><span class="line"></span> PLANTA BAJA <span aria-hidden="true">/</span> <span id="roomLabel">Recibidor</span></p>
+        <h1 id="viewTitle">Bienvenido a casa.</h1>
+        <p class="tour-description" id="viewDescription">Entra y descubre el salón desde el recibidor.</p>
+        <nav class="rooms" id="roomNav" aria-label="Ir a una estancia"></nav>
+      </aside>
+      <aside class="tour-right panel" id="miniMap">
+        <div class="panel-top"><span class="eyebrow">DISTRIBUCIÓN</span><button id="expandMap" type="button" aria-label="Ampliar la distribución">↗</button></div>
+        <div class="map-grid" id="mapSmall" aria-label="Plano esquemático de planta baja"></div>
+        <p class="map-note">Croquis orientativo · sin escala</p>
+        <div id="viewInfo" class="view-info" aria-live="polite"></div>
+      </aside>
+      <div class="view-counter" id="viewCounter" aria-live="polite"></div>
+      <div class="tour-bottom">
+        <div class="angle-navigation" id="angleNav" aria-label="Cambiar perspectiva">
+          <button class="icon-button" id="leftAngle" type="button" aria-label="Perspectiva anterior">‹</button>
+          <span id="angleText">Vista 1 de 1</span>
+          <button class="icon-button" id="rightAngle" type="button" aria-label="Perspectiva siguiente">›</button>
+        </div>
+        <div class="step-navigation">
+          <button class="button secondary" type="button" id="backButton"><span aria-hidden="true">←</span> Atrás</button>
+          <button class="button primary" type="button" id="nextButton">Avanzar <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="tour-hint">Toca los puntos de paso · Desliza para cambiar de vista</p>
+      </div>
+    </section>
+    <p class="source-caption">Imágenes del piso real · recorrido fotográfico</p>
+    <div class="announce" id="announce" role="status" aria-live="polite"></div>
+  </main>
+
+  <dialog id="mapDialog" class="dialog">
+    <div class="dialog-header"><div><p class="eyebrow">PLANTA BAJA</p><h2>Descubre la distribución.</h2></div><button class="close" type="button" data-close="mapDialog" aria-label="Cerrar distribución">×</button></div>
+    <p class="dialog-copy">Desde la cocina se llega a un espacio abierto: el baño queda a la izquierda y el dormitorio principal, enfrente. El segundo dormitorio se accede desde la zona de día.</p>
+    <div class="map-grid large" id="mapLarge" aria-label="Croquis interactivo"></div>
+    <p class="map-note">Esquema de conexiones, no plano técnico. Selecciona una estancia para entrar.</p>
+  </dialog>
+  <dialog id="inventoryDialog" class="dialog wide">
+    <div class="dialog-header"><div><p class="eyebrow">EL PISO, AL DETALLE</p><h2>Equipamiento visible.</h2></div><button class="close" type="button" data-close="inventoryDialog" aria-label="Cerrar equipamiento">×</button></div>
+    <p class="dialog-copy">Detalles reales observados en la grabación. La inclusión definitiva y el estado del equipamiento se confirman con el arrendador.</p>
+    <div id="inventoryGrid" class="inventory-grid"></div>
+  </dialog>
+  <dialog id="detailDialog" class="dialog details">
+    <div class="dialog-header"><div><p class="eyebrow" id="detailRoom">Detalle del inmueble</p><h2 id="detailTitle"></h2></div><button class="close" type="button" data-close="detailDialog" aria-label="Cerrar detalle">×</button></div>
+    <img id="detailImage" class="detail-image" alt="" width="576" height="1024">
+    <p id="detailText" class="dialog-copy"></p>
+    <p class="map-note">Imagen real del vídeo de referencia.</p>
+  </dialog>
+  <dialog id="visitDialog" class="dialog">
+    <div class="dialog-header"><div><p class="eyebrow">SANTA TERESA</p><h2>¿Te vienes a verlo?</h2></div><button class="close" type="button" data-close="visitDialog" aria-label="Cerrar solicitud">×</button></div>
+    <p class="dialog-copy">Prepara una solicitud de visita a la planta baja.</p>
+    <form id="visitForm">
+      <label for="name">Nombre</label><input id="name" name="name" autocomplete="name" required>
+      <label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="message">Mensaje</label><textarea id="message" name="message" rows="3" required>Hola, me gustaría concertar una visita a la planta baja de Pisos Santa Teresa. ¿Qué disponibilidad tenéis?</textarea>
+      <p class="form-status" id="formStatus" role="status"></p>
+      <button class="button primary" type="submit" id="sendVisit">Preparar solicitud ↗</button>
+    </form>
+  </dialog>
+  <noscript><div class="no-script">Activa JavaScript para explorar las distintas imágenes del piso.</div></noscript>
+</body>
+</html>
