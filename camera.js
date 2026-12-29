@@ -14,9 +14,15 @@
   'use strict';
   const connections = {
     // Correspondencias aproximadas entre encuadres generados. No son mediciones.
+    'puerta|puerta-abierta': {type:'door',rect:[.36,.084,.279,.899],ms:2000},
+    'puerta-abierta|entrada': {type:'portal',rect:[.361,.091,.277,.88],doorApproach:true,ms:1700},
     'entrada|salon': {type:'dolly', scale:1.10, x:-.04, y:-.045, focus:[.52,.55], ms:1250},
     'salon|sofa': {type:'dolly', scale:1.22, x:-.17, y:-.07, focus:[.48,.56], ms:1250},
     'sofa|comedor': {type:'dolly', scale:1.24, x:-.14, y:-.06, focus:[.46,.48], ms:1250},
+    'comedor|acceso-patio': {type:'turn',shift:.32,ms:1500},
+    'cocina|acceso-patio': {type:'turn',shift:.24,direction:'left',ms:1350},
+    'acceso-patio|patio': {type:'portal',rect:[.341,.177,.176,.663],ms:1750},
+    'patio|patio-jardin': {type:'turn',shift:.53,direction:'left',ms:1500},
     'comedor|cocina': {type:'turn',shift:.59,ms:1450},
     'cocina|distribuidor': {type:'turn',shift:.71,ms:1550},
     'distribuidor|bano': {type:'portal',rect:[.247,.018,.105,.94],ms:1650},
@@ -80,18 +86,17 @@
   function turn(a,b,t,c){
     if(t<.001){full(a);return;}
     if(t>.999){full(b);return;}
-    const d=c.shift,ax=-d*t,bx=d*(1-t);
-    // Banda de panorama: la cámara gira hacia la derecha y el nuevo encuadre
-    // entra por la derecha. Se conserva el espacio anterior en la izquierda.
+    const d=c.shift,left=c.direction==='left',ax=(left?1:-1)*d*t,bx=(left?-1:1)*d*(1-t);
+    // El giro también puede ser hacia la izquierda, conservando el solapamiento.
     full(a,ax,0,1);
-    const seam=(1-t)*W,feather=W*.065;
+    const seam=(left?t:1-t)*W,feather=W*.065;
     mctx.clearRect(0,0,W,H);full(b,bx,0,1,mctx);
     const g=mctx.createLinearGradient(seam-feather,0,seam+feather,0);
-    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');
+    g.addColorStop(0,left?'rgba(0,0,0,1)':'rgba(0,0,0,0)');g.addColorStop(1,left?'rgba(0,0,0,0)':'rgba(0,0,0,1)');
     mctx.globalCompositeOperation='destination-in';mctx.fillStyle=g;mctx.fillRect(0,0,W,H);mctx.globalCompositeOperation='source-over';
     ctx.drawImage(mask,0,0);
-    // El tramo sin solapamiento ha de estar cubierto por la vista contigua.
-    if(ax+1<1){const edge=(ax+1)*W;ctx.save();ctx.beginPath();ctx.rect(edge,0,W-edge,H);ctx.clip();full(b,bx,0,1);ctx.restore();}
+    if(left&&ax>0){ctx.save();ctx.beginPath();ctx.rect(0,0,ax*W,H);ctx.clip();full(b,bx,0,1);ctx.restore();}
+    if(!left&&ax+1<1){const edge=(ax+1)*W;ctx.save();ctx.beginPath();ctx.rect(edge,0,W-edge,H);ctx.clip();full(b,bx,0,1);ctx.restore();}
     if(t>.94){ctx.globalAlpha=ramp(t,.94,1);full(b);ctx.globalAlpha=1;}
   }
   function portal(a,b,t,c){
@@ -112,6 +117,38 @@
     ctx.restore();ctx.globalAlpha=1;
     if(t>.89){ctx.globalAlpha=ramp(t,.89,1);full(b);ctx.globalAlpha=1;}
   }
+  // Apertura de una hoja blanca realista mediante proyección 2D por tiras.
+  // El marco permanece fijo; detrás aparece la vista abierta de la vivienda.
+  function door(a,b,t,c){
+    if(t<.001){full(a);return;}
+    if(t>.999){full(b);return;}
+    const [rx,ry,rw,rh]=c.rect;
+    const left=rx*W,top=ry*H,width=rw*W,height=rh*H,hinge=left+width;
+    const angle=Math.PI/2*smooth(t),sin=Math.sin(angle),cos=Math.cos(angle);
+    const focal=W*.98,centerX=W*.5,centerY=H*.5;
+    // Foto fija de fondo. Durante los primeros grados la pared conserva los
+    // mismos píxeles que la portada; después, la vista abierta toma el relevo.
+    full(b);ctx.globalAlpha=1-ramp(t,.12,.48);full(a);ctx.globalAlpha=1;
+    ctx.save();ctx.beginPath();ctx.rect(left-1,top-1,width+2,height+2);ctx.clip();full(b);
+    // Sombra suave de la hoja conforme se abre hacia dentro.
+    const shade=ctx.createLinearGradient(hinge,0,hinge-width*.42,0);
+    shade.addColorStop(0,'rgba(24,16,10,'+(0.20*Math.sin(Math.PI*t))+')');
+    shade.addColorStop(1,'rgba(24,16,10,0)');
+    ctx.fillStyle=shade;ctx.fillRect(hinge-width*.42,top,width*.42,height);
+    const sourceW=a.naturalWidth||a.width,sourceH=a.naturalHeight||a.height;
+    const point=(u,y)=>{const d=(1-u)*width,z=d*sin,x=hinge-d*cos,k=focal/(focal+z);return [centerX+(x-centerX)*k,centerY+(y-centerY)*k];};
+    const slices=56;
+    for(let i=0;i<slices;i++){
+      const u0=i/slices,u1=(i+1)/slices,upper0=point(u0,top),upper1=point(u1,top),lower0=point(u0,top+height),lower1=point(u1,top+height);
+      // Las tiras verticales comparten un píxel para eliminar líneas de unión.
+      const x0=upper0[0],x1=upper1[0],y0=(upper0[1]+upper1[1])/2,y1=(lower0[1]+lower1[1])/2;
+      if(x1-x0<=0.05)continue;
+      ctx.drawImage(a,(rx+rw*u0)*sourceW,ry*sourceH,rw*sourceW/slices,rh*sourceH,x0,y0,x1-x0+.8,y1-y0);
+    }
+    ctx.restore();
+    // En los últimos grados la hoja ya descansa junto a la pared derecha.
+    if(t>.86){ctx.globalAlpha=ramp(t,.86,1);full(b);ctx.globalAlpha=1;}
+  }
   function resolve(from,to){
     const forward=connections[from+'|'+to];if(forward)return {config:forward,reverse:false};
     const backward=connections[to+'|'+from];if(backward)return {config:backward,reverse:true};
@@ -120,7 +157,7 @@
   async function move(from,to,source,destination,{reduced=false,onProgress=()=>{},pan=0,through=false}={}){
     if(reduced||!prepare())return false;
     const {config,reverse}=resolve(from,to),a=reverse?destination:source,b=reverse?source:destination;
-    const duration=config.ms*(through?.81:1);
+    const duration=config.ms*(through&&config.type!=='door'?.92:1);
     layer.hidden=false;
     const paint=raw=>{
       const t=reverse?1-raw:raw;
@@ -128,7 +165,9 @@
       // Si el usuario miraba de lado, la cámara vuelve progresivamente al eje.
       const offset=pan/100*(1-ramp(raw,0,.27));
       if(offset!==0){ctx.save();ctx.translate(offset*W,0);}
-      if(config.type==='portal')portal(a,b,t,config);
+      layer.style.transform='scale('+(config.type==='door'?1:config.doorApproach?lerp(1,1.11,t):1.11)+')';
+      if(config.type==='door')door(a,b,t,config);
+      else if(config.type==='portal')portal(a,b,t,config);
       else if(config.type==='turn')turn(a,b,t,config);
       else dolly(a,b,t,config);
       if(offset!==0)ctx.restore();

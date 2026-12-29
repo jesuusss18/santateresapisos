@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#201f1d">
-  <meta name="description" content="Pisos Santa Teresa. Recorre las imágenes reales de la planta baja, conoce sus dos dormitorios, cocina abierta y baño y solicita tu visita.">
-  <title>Santa Teresa — Tu próximo hogar</title>
-  <link rel="preload" href="./assets/wide/salon.webp" as="image" fetchpriority="high">
+  <meta name="description" content="Visita virtual de la planta baja de Pisos Santa Teresa. Recorre el salón, la cocina abierta y el patio que da luz a los dos dormitorios.">
+  <title>Pisos Santa Teresa · Visita virtual de la planta baja</title>
+  <link rel="preload" href="./assets/wide/puerta.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./camera.js"></script>
   <script defer src="./app.js"></script>
@@ -18,7 +18,7 @@
     <div class="backdrop" id="backdrop" aria-hidden="true"></div>
     <div class="scene" id="scene">
       <div class="photo-frame" id="photoFrame" aria-label="Vista de la vivienda">
-        <img id="photoA" class="scene-photo active" src="./assets/wide/salon.webp" alt="Reconstrucción del salón de la planta baja de Santa Teresa" width="1600" height="900" fetchpriority="high" decoding="async">
+        <img id="photoA" class="scene-photo active" style="transform:scale(1)" src="./assets/wide/puerta.webp" alt="Puerta blanca de entrada a la planta baja de Santa Teresa" width="1600" height="900" fetchpriority="high" decoding="async">
         <img id="photoB" class="scene-photo" alt="" width="1600" height="900" decoding="async" hidden>
         <canvas id="travelCanvas" class="travel-canvas" hidden aria-hidden="true"></canvas>
         <div class="photo-shade" aria-hidden="true"></div>
@@ -28,39 +28,41 @@
     </div>
     <div class="vignette" aria-hidden="true"></div>
     <header class="header">
-      <button class="brand" id="homeButton" type="button" aria-label="Inicio Santa Teresa">
+      <button class="brand" id="homeButton" type="button" aria-label="Volver al inicio de Santa Teresa">
         <span class="monogram" aria-hidden="true">ST</span>
         <span><strong>Santa Teresa</strong><small>VIVIENDAS EN ALQUILER</small></span>
       </button>
       <nav class="main-nav" aria-label="Navegación">
-        <button id="navExplore" type="button">Explorar</button>
-        <button id="navMap" type="button">Distribución</button>
+        <button id="navExplore" type="button">Recorrido</button>
+        <button id="roomsButton" type="button" aria-haspopup="dialog" aria-controls="roomsDialog">Estancias</button>
+        <button id="navMap" type="button">Plano</button>
         <button id="navInventory" type="button">Equipamiento</button>
-        <button id="visitButton" type="button" class="button primary">Solicitar visita <span aria-hidden="true">↗</span></button>
+        <a id="visitButton" class="button primary" href="tel:+34676706634" aria-label="Llamar al 676 70 66 34 para pedir una visita" title="676 70 66 34">Llamar <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
 
     <section class="intro" id="intro" aria-label="Presentación">
       <div class="intro-copy">
         <p class="eyebrow"><span class="line"></span> PISOS SANTA TERESA · PLANTA BAJA</p>
-        <h1>Tu próximo hogar<br>empieza <em>aquí.</em></h1>
-        <p class="lead">Descubre una vivienda luminosa, con salón y cocina abierta, dos dormitorios y un baño. Entra, recorre sus espacios y descubre los detalles antes de visitarla.</p>
+        <h1>La luz viene<br><em>del patio.</em></h1>
+        <p class="lead">Cruza el salón y asómate al patio. Imagina tu primer desayuno entre el verde de las plantas y el blanco de las paredes.</p>
         <div class="intro-actions">
-          <button type="button" class="button primary" id="startButton">Entrar en la vivienda <span aria-hidden="true">↗</span></button>
-          <button type="button" class="button secondary" id="layoutButton">Ver distribución</button>
+          <button type="button" class="button primary" id="startButton">Iniciar recorrido <span aria-hidden="true">↗</span></button>
+          <button type="button" class="button secondary" id="layoutButton">Ver plano</button>
         </div>
-        <p class="note"><span class="real-dot"></span> Reconstrucción visual basada en el piso real</p>
+        <p class="note"><span class="real-dot"></span> Vistas recreadas a partir de un vídeo del piso</p>
       </div>
+      <button type="button" class="door-entry" id="doorButton" aria-label="Abrir la puerta e iniciar la visita"><span aria-hidden="true">→</span> Abrir la puerta</button>
       <aside class="floors panel" aria-label="Selección de planta">
-        <p class="eyebrow">ESCOGE TU PLANTA</p>
+        <p class="eyebrow">LAS VIVIENDAS</p>
         <button class="floor-option selected" type="button" id="groundButton">
           <span class="floor-num">PB</span>
-          <span class="floor-info"><strong>Planta baja</strong><small>2 dormitorios · 1 baño</small></span>
+          <span class="floor-info"><strong>Planta baja</strong><small>2 dormitorios · 1 baño · patio</small></span>
           <span class="floor-arrow" aria-hidden="true">↗</span>
         </button>
         <div class="floor-option not-ready">
           <span class="floor-num">01</span>
-          <span class="floor-info"><strong>Primera planta</strong><small>Próximamente</small></span>
+          <span class="floor-info"><strong>Primera planta</strong><small>Pronto podrás subir</small></span>
         </div>
       </aside>
     </section>
@@ -68,14 +70,14 @@
     <section class="tour" id="tour" hidden aria-label="Recorrido interactivo">
       <aside class="tour-left">
         <p class="eyebrow"><span class="line"></span> PLANTA BAJA <span aria-hidden="true">/</span> <span id="roomLabel">Recibidor</span></p>
-        <h1 id="viewTitle">Bienvenido a casa.</h1>
-        <p class="tour-description" id="viewDescription">Entra y descubre el salón desde el recibidor.</p>
+        <h1 id="viewTitle">El salón, a la vista.</h1>
+        <p class="tour-description" id="viewDescription">Desde el recibidor se abre la vista hasta la mesa del comedor.</p>
         <nav class="rooms" id="roomNav" aria-label="Ir a una estancia"></nav>
       </aside>
       <aside class="tour-right panel" id="miniMap">
-        <div class="panel-top"><span class="eyebrow">DISTRIBUCIÓN</span><button id="expandMap" type="button" aria-label="Ampliar la distribución">↗</button></div>
+        <div class="panel-top"><span class="eyebrow">PLANO</span><button id="expandMap" type="button" aria-label="Ampliar el plano">↗</button></div>
         <div class="map-grid" id="mapSmall" aria-label="Plano esquemático de planta baja"></div>
-        <p class="map-note">Distribución anterior · sin escala verificada</p>
+        <p class="map-note">Plano orientativo · patio sin medir</p>
         <div id="viewInfo" class="view-info" aria-live="polite"></div>
       </aside>
       <div class="view-counter" id="viewCounter" aria-live="polite"></div><div class="motion-progress" id="motionProgress" hidden aria-hidden="true"><div></div></div>
@@ -89,41 +91,36 @@
           <button class="button secondary" type="button" id="backButton"><span aria-hidden="true">←</span> Atrás</button>
           <button class="button primary" type="button" id="nextButton">Avanzar <span aria-hidden="true">→</span></button>
         </div>
-        <p class="tour-hint">Clic, rueda del ratón o ↑ para avanzar · Arrastra para mirar</p>
+        <p class="tour-hint">Avanza con la rueda o ↑ · Arrastra para mirar</p>
       </div>
     </section>
-    <p class="source-caption">Visita visual recreada a partir del vídeo · encuadres orientativos</p>
+    <p class="opening-status" id="openingStatus" role="status" hidden>Abriendo la puerta…</p>
+    <p class="source-caption" id="sourceCaption">Vistas recreadas a partir del vídeo · Encuadres orientativos</p>
+    <p class="patio-disclaimer">Patio con limpieza simulada · Materiales originales</p>
     <div class="announce" id="announce" role="status" aria-live="polite"></div>
   </main>
 
+  <dialog id="roomsDialog" class="dialog" aria-labelledby="roomsHeading">
+    <div class="dialog-header"><div><p class="eyebrow">PLANTA BAJA</p><h2 id="roomsHeading">Estancias</h2></div><button class="close" type="button" data-close="roomsDialog" aria-label="Cerrar estancias">×</button></div>
+    <p class="dialog-copy" id="roomSummary"></p>
+  </dialog>
   <dialog id="mapDialog" class="dialog">
-    <div class="dialog-header"><div><p class="eyebrow">PLANTA BAJA</p><h2>Descubre la distribución.</h2></div><button class="close" type="button" data-close="mapDialog" aria-label="Cerrar distribución">×</button></div>
-    <p class="dialog-copy">Desde la cocina se llega a un espacio abierto: el baño queda a la izquierda y el dormitorio principal, enfrente. El segundo dormitorio se accede desde la zona de día.</p>
+    <div class="dialog-header"><div><p class="eyebrow">PLANTA BAJA</p><h2>Elige una estancia</h2></div><button class="close" type="button" data-close="mapDialog" aria-label="Cerrar el plano">×</button></div>
+    <p class="dialog-copy">Desde el comedor puedes entrar en el segundo dormitorio o seguir hacia la cocina. Más allá están el baño y el dormitorio principal. Las ventanas de ambos dormitorios dan al patio.</p>
     <div class="map-grid large" id="mapLarge" aria-label="Croquis interactivo"></div>
-    <p class="map-note">Distribución anterior recuperada; medidas sin verificar. Selecciona una estancia para entrar.</p>
+    <p class="map-note">Plano orientativo. Quedan por confirmar la forma y las medidas del patio.</p>
   </dialog>
   <dialog id="inventoryDialog" class="dialog wide">
-    <div class="dialog-header"><div><p class="eyebrow">EL PISO, AL DETALLE</p><h2>Equipamiento visible.</h2></div><button class="close" type="button" data-close="inventoryDialog" aria-label="Cerrar equipamiento">×</button></div>
-    <p class="dialog-copy">Detalles reales observados en la grabación. La inclusión definitiva y el estado del equipamiento se confirman con el arrendador.</p>
+    <div class="dialog-header"><div><p class="eyebrow">PLANTA BAJA</p><h2>El piso al detalle</h2></div><button class="close" type="button" data-close="inventoryDialog" aria-label="Cerrar equipamiento">×</button></div>
+    <p class="dialog-copy">Estas imágenes proceden del vídeo del piso. Consulta con el arrendador qué incluye el alquiler y en qué estado se encuentra cada elemento.</p>
     <div id="inventoryGrid" class="inventory-grid"></div>
   </dialog>
   <dialog id="detailDialog" class="dialog details">
-    <div class="dialog-header"><div><p class="eyebrow" id="detailRoom">Detalle del inmueble</p><h2 id="detailTitle"></h2></div><button class="close" type="button" data-close="detailDialog" aria-label="Cerrar detalle">×</button></div>
+    <div class="dialog-header"><div><p class="eyebrow" id="detailRoom">Detalle del piso</p><h2 id="detailTitle"></h2></div><button class="close" type="button" data-close="detailDialog" aria-label="Cerrar detalle">×</button></div>
     <img id="detailImage" class="detail-image" alt="" width="576" height="1024">
     <p id="detailText" class="dialog-copy"></p>
-    <p class="map-note">Imagen real del vídeo de referencia.</p>
+    <p class="map-note">Fotograma del vídeo del piso.</p>
   </dialog>
-  <dialog id="visitDialog" class="dialog">
-    <div class="dialog-header"><div><p class="eyebrow">SANTA TERESA</p><h2>¿Te vienes a verlo?</h2></div><button class="close" type="button" data-close="visitDialog" aria-label="Cerrar solicitud">×</button></div>
-    <p class="dialog-copy">Prepara una solicitud de visita a la planta baja.</p>
-    <form id="visitForm">
-      <label for="name">Nombre</label><input id="name" name="name" autocomplete="name" required>
-      <label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="email" required>
-      <label for="message">Mensaje</label><textarea id="message" name="message" rows="3" required>Hola, me gustaría concertar una visita a la planta baja de Pisos Santa Teresa. ¿Qué disponibilidad tenéis?</textarea>
-      <p class="form-status" id="formStatus" role="status"></p>
-      <button class="button primary" type="submit" id="sendVisit">Preparar solicitud ↗</button>
-    </form>
-  </dialog>
-  <noscript><div class="no-script">Activa JavaScript para explorar las distintas imágenes del piso.</div></noscript>
+  <noscript><div class="no-script">Activa JavaScript para recorrer el piso.</div></noscript>
 </body>
 </html>
